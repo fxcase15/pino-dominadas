@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dominadas+Pino">
+<meta name="theme-color" content="#020617">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<title>Dominadas + Pino · 30'</title>
+<style>
+:root {
+  --bg: #020617; --grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 35%, #0c4a6e 65%, #0f172a 100%);
+  --s1: rgba(255,255,255,.06); --s2: rgba(255,255,255,.1); --line: rgba(255,255,255,.12);
+  --ink: #f1f5f9; --muted: #94a3b8; --faint: #64748b;
+  --acc: #2dd4bf; --acc-ink: #042f2e; --sport: #33b679; --warn: #fbbf24; --bad: #fb7185;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+body { background: var(--grad) fixed; min-height: 100vh; min-height: 100dvh; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+a { color: var(--acc); }
+.wrap { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.head { display: flex; align-items: center; gap: 12px; margin: 4px 0 4px; }
+.badge { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: linear-gradient(135deg, #33b679, #0d9488); flex: none; }
+h1 { font-size: 24px; margin: 0; letter-spacing: -.3px; }
+.sub { color: var(--muted); font-size: 13px; }
+.accline { height: 2px; background: linear-gradient(90deg, #33b679, transparent); margin: 12px 0 16px; border-radius: 2px; }
+.card { background: var(--s1); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.card.hot { border-color: var(--sport); box-shadow: 0 0 0 1px var(--sport) inset, 0 6px 30px rgba(51,182,121,.18); }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { justify-content: space-between; }
+.daytitle { font-size: 19px; font-weight: 700; }
+.chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--s2); color: var(--muted); }
+.chip.go { background: var(--sport); color: #04220f; }
+.code { display: inline-block; min-width: 26px; text-align: center; font-weight: 800; font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--s2); }
+.exl { font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+.exl:last-child { border-bottom: 0; }
+.exl .n { flex: 1; }
+.exl .m { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.btn { background: var(--acc); color: var(--acc-ink); font-weight: 800; border-radius: 14px; padding: 14px 18px; font-size: 17px; width: 100%; }
+.btn.sec { background: var(--s2); color: var(--ink); font-weight: 700; }
+.btn.small { padding: 9px 12px; font-size: 14px; width: auto; border-radius: 11px; }
+.muted { color: var(--muted); } .faint { color: var(--faint); }
+details summary { cursor: pointer; font-weight: 700; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: '▸ '; color: var(--acc); }
+details[open] summary::before { content: '▾ '; }
+.set label { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.set input[type=number] { width: 70px; background: var(--s2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px; font: inherit; text-align: center; }
+.set input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--acc); }
+/* run screen */
+.run { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--grad); }
+.top { padding: calc(env(safe-area-inset-top) + 8px) 14px 8px; }
+.topbar { display: flex; align-items: center; gap: 10px; }
+.ib { width: 40px; height: 40px; border-radius: 12px; background: var(--s2); font-size: 18px; display: grid; place-items: center; flex: none; }
+.ph { flex: 1; font-weight: 700; font-size: 14px; color: var(--muted); text-align: center; }
+.clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; min-width: 52px; text-align: right; }
+.prog { height: 5px; background: var(--s2); border-radius: 9px; margin-top: 8px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--sport); border-radius: 9px; transition: width .4s; }
+.mid { flex: 1; overflow-y: auto; padding: 4px 16px 10px; max-width: 560px; width: 100%; margin: 0 auto; }
+.bot { padding: 10px 16px calc(env(safe-area-inset-bottom) + 12px); max-width: 560px; width: 100%; margin: 0 auto; display: flex; gap: 10px; }
+.bot .btn { flex: 1; }
+.fig { width: min(62vw, 300px); aspect-ratio: 1; margin: 4px auto 0; display: block; background: rgba(255,255,255,.04); border-radius: 20px; }
+.fig.mini { width: 92px; margin: 0; border-radius: 12px; flex: none; }
+.exname { font-size: 23px; font-weight: 800; text-align: center; margin: 10px 0 2px; letter-spacing: -.3px; }
+.target { text-align: center; font-size: 40px; font-weight: 900; line-height: 1.05; margin-top: 4px; }
+.target small { font-size: 16px; font-weight: 700; color: var(--muted); }
+.steppers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 6px; }
+.stp { background: var(--s1); border: 1px solid var(--line); border-radius: 14px; padding: 8px; text-align: center; }
+.stp .lab { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.stp .ctl { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+.stp .ctl button { width: 40px; height: 40px; border-radius: 10px; background: var(--s2); font-size: 22px; font-weight: 700; }
+.stp .val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stp .unit { font-size: 11px; color: var(--faint); }
+.estbar { height: 8px; border-radius: 9px; background: var(--s2); overflow: hidden; margin: 8px 0 3px; }
+.estbar i { display: block; height: 100%; background: var(--acc); width: 0; }
+.cues { margin: 10px 0 0; padding-left: 20px; color: #cbd5e1; font-size: 14px; line-height: 1.45; }
+.last { text-align: center; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.big { text-align: center; font-variant-numeric: tabular-nums; font-weight: 900; font-size: 88px; line-height: 1; margin: 6px 0 0; }
+.big.warn { color: var(--warn); }
+.kind { text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.kind.rest { color: var(--acc); } .kind.trans { color: var(--warn); } .kind.prep { color: var(--sport); }
+.ring { width: 220px; height: 220px; margin: 10px auto 0; position: relative; }
+.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring .big { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 72px; }
+.btns2 { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
+.next { display: flex; gap: 12px; align-items: center; }
+.next .t { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.next .nm { font-size: 18px; font-weight: 800; }
+.next .dt { font-size: 14px; color: #cbd5e1; }
+.flash { animation: fl .5s; }
+@keyframes fl { 0% { background: rgba(51,182,121,.5); } 100% { background: transparent; } }
+.sum td { padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+.sum { width: 100%; border-collapse: collapse; }
+.up { color: var(--sport); font-weight: 700; } .down { color: var(--warn); font-weight: 700; }
+.off { font-size: 12px; color: var(--faint); text-align: center; margin-top: 18px; }
+.planov { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.planbox { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #0f172a; border-radius: 18px 18px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+.pblk.done { opacity: .5; }
+.pblk.on { border-color: var(--sport); }
+.mb.on { outline: 2px solid var(--warn); }
+.altlist { margin: 0 0 8px 34px; }
+.peek { margin-top: 12px; cursor: pointer; }
+.peek .t { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.peek .pk { font-size: 14px; margin: 3px 0; }
+.peek .pk b { display: inline-block; width: 18px; color: var(--sport); }
+.alts summary { cursor: pointer; font-weight: 700; color: var(--warn); }
+.altb { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 10px 12px; margin-top: 6px; border-radius: 10px; background: var(--s2); color: inherit; font-size: 15px; }
+.altb span { font-size: 12px; opacity: .7; }
+.altb.on { outline: 2px solid var(--sport); }
+.mb { width: 34px; height: 34px; border-radius: 9px; background: var(--s2); font-size: 15px; font-weight: 700; flex: none; }
+.fmts { display: flex; gap: 6px; margin: 10px 0 6px; }
+.fmts button { flex: 1; padding: 8px 4px; border-radius: 10px; background: var(--s2); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.fmts button.on { background: var(--sport); color: #04220f; }
+.runl { font-size: 12px; color: var(--faint); padding: 2px 0 2px 34px; }
+.splits td { padding: 5px 4px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.splits td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.paused { position: absolute; inset: 0; background: rgba(2,6,23,.82); display: grid; place-items: center; z-index: 5; }
+.goal { margin: 8px 0 2px; }
+.goal .gl { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+.goal .gb { height: 10px; border-radius: 9px; background: var(--s2); overflow: hidden; margin-top: 5px; }
+.goal .gb i { display: block; height: 100%; background: linear-gradient(90deg, #33b679, #2dd4bf); border-radius: 9px; }
+.ms { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.ms:last-child { border-bottom: 0; }
+.ms .n { flex: 1; } .ms .m { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+.ms.ok .n { color: var(--sport); font-weight: 700; }
+.lvls { display: flex; gap: 6px; margin: 6px 0 2px; }
+.lvls button { flex: 1; padding: 8px 4px; border-radius: 10px; background: var(--s2); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.lvls button.on { background: var(--sport); color: #04220f; }
+.week { display: flex; gap: 6px; margin-top: 8px; }
+.week span { flex: 1; text-align: center; padding: 6px 0; border-radius: 9px; background: var(--s2); font-size: 12px; font-weight: 700; color: var(--muted); }
+.week span.tr { background: rgba(51,182,121,.25); color: var(--ink); }
+.week span.dn { background: var(--sport); color: #04220f; }
+p.tx { color: #cbd5e1; font-size: 14px; line-height: 1.55; margin: 6px 0; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict'
+// ───────────────────────── drawing ─────────────────────────
+const INK = '#f1f5f9', EQ = '#475569', MET = '#94a3b8', DARK = '#cbd5e1'
+const L = (a, b, c = INK, w = 4.5) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`
+const dbS = (p, rot = 0) => `<g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${rot})"><rect x="-7" y="-1.5" width="14" height="3" fill="${MET}"/><rect x="-10" y="-5" width="4.5" height="10" rx="1" fill="${DARK}"/><rect x="5.5" y="-5" width="4.5" height="10" rx="1" fill="${DARK}"/></g>`
+const plateS = (p) => `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="none" stroke="${DARK}" stroke-width="3"/><circle cx="${p[0]}" cy="${p[1]}" r="2" fill="${DARK}"/>`
+const ground = (y = 114) => `<line x1="4" y1="${y}" x2="116" y2="${y}" stroke="${EQ}" stroke-width="2"/>`
+const rect = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${EQ}"/>`
+const JOINTS = ['h', 'n', 'p', 's1', 's2', 'k1', 'f1', 'k2', 'f2', 'e1', 'w1', 'e2', 'w2']
+function norm(P) {
+  const o = { ...P }
+  o.k2 = o.k2 || o.k1; o.f2 = o.f2 || o.f1; o.e2 = o.e2 || o.e1; o.w2 = o.w2 || o.w1
+  return o
+}
+function lerp(A, B, s) {
+  const o = {}
+  for (const k of JOINTS) {
+    const a = A[k], b = B[k] || a
+    if (a) o[k] = [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]
+  }
+  return o
+}
+function fig(P) {
+  const s1 = P.s1 || P.n, s2 = P.s2 || P.n
+  let o = L(P.p, P.k1) + L(P.k1, P.f1) + L(P.p, P.k2) + L(P.k2, P.f2) + L(P.n, P.p)
+  if (P.s1) o += L(P.s1, P.s2)
+  o += L(s1, P.e1) + L(P.e1, P.w1) + L(s2, P.e2) + L(P.e2, P.w2)
+  o += `<circle cx="${P.h[0]}" cy="${P.h[1]}" r="7.5" fill="${INK}"/>`
+  return o
+}
+function attach(P, att) {
+  let o = ''
+  for (const a of att || []) {
+    const j = P[a.j || 'w1']
+    if (a.t === 'db') o += dbS([j[0] + (a.dx || 0), j[1] + (a.dy || 0)], a.rot || 0)
+    if (a.t === 'plate') o += plateS([j[0], j[1] + 3])
+    if (a.t === 'cable') o += L(a.from, j, MET, 1.5)
+    if (a.t === 'ball') o += `<circle cx="${j[0]}" cy="${j[1] - 4}" r="6.5" fill="#f59e0b"/>`
+    if (a.t === 'bag') o += `<rect x="${P.n[0] - 10}" y="${P.n[1] - 6}" width="20" height="8" rx="3" fill="#a16207"/>`
+    if (a.t === 'band') o += L(P.w1, P.w2, '#fb923c', 2.5)
+    if (a.t === 'disc') { const m = [(P.n[0] + P.p[0]) / 2, (P.n[1] + P.p[1]) / 2 - 5]; o += `<rect x="${m[0] - 7}" y="${m[1] - 2.5}" width="14" height="5" rx="1.5" fill="${DARK}"/>` }
+  }
+  return o
+}
+function svgAt(ex, s) {
+  const P = lerp(ex._a, ex._b, s)
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${ex.stat || ''}${fig(P)}${attach(P, ex.att)}</svg>`
+}
+
+// ───────────────────────── poses ─────────────────────────
+const S = { h: [60, 30], n: [60, 39], p: [60, 72], k1: [60, 92], f1: [60, 112] }
+const F = { h: [60, 30], n: [60, 39], p: [60, 72], s1: [51, 40], s2: [69, 40], k1: [55, 92], f1: [54, 112], k2: [65, 92], f2: [66, 112] }
+const plankA = { h: [26, 76], n: [35, 80], p: [70, 95], k1: [88, 103], f1: [106, 111], e1: [35, 96], w1: [35, 112] }
+const pushDown = { h: [25, 97], n: [34, 101], p: [70, 105], k1: [88, 108], f1: [106, 111], e1: [47, 96], w1: [36, 112] }
+const kneeTop = { h: [30, 74], n: [39, 79], p: [70, 96], k1: [86, 110], f1: [104, 104], e1: [39, 96], w1: [39, 112] }
+const kneeDown = { h: [29, 95], n: [38, 100], p: [70, 104], k1: [86, 110], f1: [104, 104], e1: [50, 96], w1: [39, 112] }
+const pressEnd = { ...S, e1: [61, 22], w1: [60, 6] }
+const lie = { h: [22, 74], n: [32, 76], p: [70, 76], k1: [88, 72], f1: [92, 112] }
+const rowBase = { h: [100, 50], n: [90, 54], p: [56, 56], k1: [58, 76], f1: [80, 76], k2: [46, 88], f2: [42, 112], e1: [90, 66], w1: [90, 77] }
+const squatDown = { h: [60, 47], n: [57, 56], p: [44, 86], k1: [68, 90], f1: [60, 112] }
+const tower = rect(2, 10, 7, 104) + ground()
+const bar = L([20, 20], [100, 20], DARK, 3.5)
+const hangLow = { h: [60, 44], n: [60, 52], p: [60, 84], s1: [53, 52], s2: [67, 52], e1: [55, 36], w1: [52, 20], e2: [65, 36], w2: [68, 20], k1: [58, 100], f1: [62, 114] }
+const hangTop = { h: [60, 13], n: [60, 22], p: [60, 54], s1: [53, 23], s2: [67, 23], e1: [40, 36], w1: [46, 20], e2: [80, 36], w2: [74, 20], k1: [57, 72], f1: [63, 88] }
+const hangScap = { ...hangLow, h: [60, 39], n: [60, 47], p: [60, 79], s1: [53, 46], s2: [67, 46], e1: [55, 33], k1: [58, 95], f1: [62, 109] }
+// handstands: hands on the floor, head between the arms, feet up
+const wallR = rect(102, 4, 6, 110) + ground()
+const hsW = { h: [90, 100], n: [93, 88], p: [97, 56], k1: [99, 36], f1: [100, 16], e1: [89, 100], w1: [88, 112], e2: [95, 100], w2: [96, 112] }
+const hsFree = { h: [61, 100], n: [60, 88], p: [60, 56], k1: [60, 36], f1: [60, 16], e1: [56, 100], w1: [54, 112], e2: [64, 100], w2: [66, 112] }
+const pike = { h: [40, 99], n: [43, 88], p: [66, 56], k1: [76, 84], f1: [86, 112], e1: [39, 100], w1: [36, 112] }
+const hollowA = { h: [30, 98], n: [38, 102], p: [70, 106], k1: [88, 101], f1: [106, 95], e1: [24, 96], w1: [10, 92] }
+const archA = { h: [24, 96], n: [34, 101], p: [68, 107], k1: [86, 104], f1: [104, 98], e1: [18, 94], w1: [6, 90] }
+
+const EX = {
+  // ── pino (equilibrio invertido) ──
+  wallwalk: { name: 'Subir por la pared (wall walk)', lo: 2, hi: 3, kg: null, tempo: 5, yt: 'wall walk handstand beginner',
+    a: plankA, b: { h: [89, 99], n: [92, 88], p: [98, 58], k1: [103, 38], f1: [106, 18], e1: [89, 100], w1: [88, 112] }, stat: rect(108, 4, 6, 110) + ground(),
+    cues: ['Planca con los pies tocando la pared', 'Sube los pies por la pared y acerca las manos', 'Hasta donde estés cómoda · baja igual de lento'] },
+  pikehold: { name: 'Pino en pica (pies en el suelo)', timed: 30, kg: null, tempo: 3, yt: 'pike handstand hold beginner',
+    a: pike, b: { ...pike, p: [58, 52], k1: [68, 80], f1: [76, 112] }, stat: ground(),
+    cues: ['Manos en el suelo, cadera arriba', 'Acerca los pies hasta tener la cadera sobre los hombros', 'Empuja el suelo: hombros a las orejas'] },
+  hswall: { name: 'Pino de cara a la pared', timed: 30, kg: null, tempo: 3, yt: 'chest to wall handstand hold',
+    a: hsW, b: { ...hsW, p: [96, 56] }, stat: wallR,
+    cues: ['Barriga hacia la pared, manos a 1–2 palmos', 'Cuerpo recto: costillas dentro, glúteos fuertes', 'Empuja el suelo, mira entre las manos'] },
+  kickup: { name: 'Patada al pino (contra la pared)', timed: 60, kg: null, tempo: 2.4, yt: 'handstand kick up wall beginner',
+    a: { h: [50, 36], n: [52, 45], p: [58, 76], k1: [50, 94], f1: [46, 112], k2: [70, 92], f2: [80, 110], e1: [48, 28], w1: [46, 12] },
+    b: { h: [79, 100], n: [80, 88], p: [84, 56], k1: [88, 36], f1: [92, 16], k2: [74, 40], f2: [66, 26], e1: [77, 100], w1: [76, 112] }, stat: rect(96, 4, 6, 110) + ground(),
+    cues: ['Espalda a la pared, manos a un palmo', 'Brazos rectos, patada suave con una pierna', 'Repite durante todo el tiempo · descansa si hace falta'] },
+  toepull: { name: 'Despegarse de la pared', timed: 40, kg: null, tempo: 2.6, yt: 'handstand toe pulls wall',
+    a: hsW, b: { ...hsW, p: [93, 56], k1: [93, 36], f1: [92, 16] }, stat: wallR,
+    cues: ['Pino de cara a la pared', 'Aprieta los dedos de las manos y separa los pies', 'Aguanta el equilibrio, vuelve a tocar y repite'] },
+  freehs: { name: 'Intentos de pino libre', timed: 60, kg: null, tempo: 2.2, yt: 'freestanding handstand balance drills',
+    a: hsFree, b: { ...hsFree, p: [61, 56], k1: [62, 36], f1: [63, 16] }, stat: ground(),
+    cues: ['Lejos de muebles · sabe salir girando (rueda)', 'Equilibra con los DEDOS, no con los brazos', 'Cuenta el mejor intento, no el total'] },
+  hspuneg: { name: 'Bajada lenta en pino a la pared', lo: 2, hi: 5, kg: null, tempo: 4, yt: 'wall handstand push up negative',
+    a: hsW, b: { ...hsW, h: [89, 106], n: [93, 98], e1: [80, 104], e2: [101, 104] }, stat: wallR,
+    cues: ['Pino de cara a la pared', 'Baja la cabeza al suelo en 4 s (cojín debajo)', 'Baja de la pared y vuelve a subir'] },
+  hswtap: { name: 'Toques de hombro en pino a la pared', lo: 6, hi: 10, kg: null, tempo: 2, yt: 'wall handstand shoulder taps',
+    a: hsW, b: { ...hsW, e2: [97, 96], w2: [96, 89] }, stat: wallR,
+    cues: ['Pino de cara a la pared', 'Pasa el peso a una mano y toca el hombro', 'Alterna · cuenta los toques totales'] },
+  pikepu: { name: 'Flexiones en pica', lo: 5, hi: 8, kg: null, tempo: 2.6, yt: 'pike push up beginner',
+    a: pike, b: { ...pike, h: [42, 107], n: [46, 99], e1: [32, 102], p: [64, 62] }, stat: ground(),
+    cues: ['Cadera arriba, forma de V invertida', 'Baja la cabeza hacia delante de las manos', 'Empuja hasta estirar los brazos'] },
+  // ── tirón (dominadas) ──
+  hang: { name: 'Colgada activa', timed: 25, kg: null, tempo: 3, yt: 'active dead hang',
+    a: hangLow, b: { ...hangLow, h: [60, 43], n: [60, 51] }, stat: bar,
+    cues: ['Agarre por encima, brazos estirados', 'Hombros LEJOS de las orejas', 'Piernas juntas, abdomen fuerte'] },
+  scap: { name: 'Retracciones escapulares colgada', lo: 6, hi: 10, kg: null, tempo: 2.4, yt: 'scapular pull ups',
+    a: hangLow, b: hangScap, stat: bar,
+    cues: ['Colgada con brazos estirados', 'Sube el cuerpo solo bajando los omóplatos', 'Sin doblar codos · baja lento'] },
+  neg: { name: 'Dominadas negativas (bajada en 5 s)', lo: 3, hi: 4, kg: null, tempo: 5, yt: 'negative pull ups for beginners',
+    a: hangTop, b: hangLow, stat: bar,
+    cues: ['Sube con un banco o un salto: barbilla sobre la barra', 'Baja MUY lenta: cuenta 5 s', 'Abajo del todo, vuelve a subir con el banco'] },
+  pull: { name: 'Dominadas', lo: 1, hi: 4, kg: null, tempo: 2.8, yt: 'pull up proper form women',
+    a: hangLow, b: hangTop, stat: bar,
+    cues: ['Manos algo más abiertas que los hombros', 'Barbilla por encima de la barra', 'Baja hasta estirar del todo (sin balancearte)'] },
+  invrow: { name: 'Remo invertido', lo: 8, hi: 10, kg: null, tempo: 2.4, yt: 'inverted row beginner',
+    a: { h: [31, 82], n: [40, 86], p: [72, 97], k1: [89, 104], f1: [106, 111], e1: [40, 68], w1: [40, 50] }, b: { h: [37, 55], n: [46, 62], p: [76, 86], k1: [91, 98], f1: [106, 111], e1: [60, 58], w1: [40, 50] },
+    stat: L([10, 50], [70, 50], DARK, 3.5) + ground(),
+    cues: ['Barra a la altura de la cadera (rack o Smith)', 'Cuerpo recto, talones en el suelo', 'Lleva el pecho a la barra'] },
+  row1: { name: 'Remo con mancuerna a una mano', lo: 8, hi: 10, uni: 1, kg: 8, step: 2, unit: 'mancuerna', tempo: 2.4, yt: 'one arm dumbbell row',
+    a: { ...rowBase, e2: [84, 72], w2: [84, 92] }, b: { ...rowBase, e2: [70, 44], w2: [78, 62] }, stat: rect(52, 78, 55, 6) + ground(), att: [{ t: 'db', j: 'w2', dy: 2 }],
+    cues: ['Rodilla y mano en el banco, espalda plana', 'Tira de la mancuerna hacia la cadera', 'Codo pegado al cuerpo'] },
+  // ── empuje / pierna / core ──
+  pushbw: { name: 'Flexiones', lo: 6, hi: 10, kg: null, tempo: 2.2, yt: 'push up proper form women',
+    a: plankA, b: pushDown, stat: ground(),
+    cues: ['Manos bajo los hombros', 'Pecho casi al suelo', 'Cuerpo recto como una tabla'] },
+  ohp: { name: 'Press de hombros con mancuernas', lo: 8, hi: 10, kg: 5, step: 1, unit: 'por mano', tempo: 2.6, yt: 'standing dumbbell shoulder press',
+    a: { ...S, e1: [67, 55], w1: [65, 38] }, b: pressEnd, stat: ground(), att: [{ t: 'db', dy: -2 }],
+    cues: ['De pie, abdomen y glúteos fuertes', 'Mancuernas a la altura de los hombros', 'Empuja por encima de la cabeza sin arquear'] },
+  goblet: { name: 'Sentadilla goblet', lo: 10, hi: 12, kg: 10, step: 2, unit: '1 mancuerna', tempo: 3, yt: 'goblet squat',
+    a: { ...S, e1: [68, 58], w1: [64, 47] }, b: { ...squatDown, e1: [68, 72], w1: [66, 60] }, stat: ground(), att: [{ t: 'db', rot: 90 }],
+    cues: ['Mancuerna vertical delante del pecho', 'Baja como si te sentaras, pecho arriba', 'Rodillas hacia fuera, talones en el suelo'] },
+  dbrdl: { name: 'Peso muerto rumano con mancuernas', lo: 8, hi: 10, kg: 10, step: 2, unit: 'por mano', tempo: 3.2, yt: 'dumbbell romanian deadlift',
+    a: { ...S, e1: [61, 56], w1: [62, 73] }, b: { h: [88, 46], n: [79, 50], p: [48, 70], k1: [57, 91], f1: [58, 112], e1: [79, 67], w1: [79, 84] }, stat: ground(), att: [{ t: 'db', dy: 2 }],
+    cues: ['Mancuernas delante de los muslos', 'Culo ATRÁS, espalda recta', 'Baja hasta media tibia y sube'] },
+  hollow: { name: 'Hollow body (barquita)', timed: 20, kg: null, tempo: 3, yt: 'hollow body hold beginner',
+    a: hollowA, b: { ...hollowA, f1: [106, 97], w1: [10, 94] }, stat: ground(110),
+    cues: ['Boca arriba, lumbares PEGADAS al suelo', 'Brazos y piernas estirados y levantados', 'Es la forma del cuerpo en el pino'] },
+  arch: { name: 'Superman (arco)', timed: 25, kg: null, tempo: 3, yt: 'superman hold exercise',
+    a: archA, b: { ...archA, f1: [104, 96], w1: [6, 88] }, stat: ground(110),
+    cues: ['Boca abajo, brazos estirados delante', 'Levanta brazos, pecho y piernas', 'Glúteos fuertes, mira al suelo'] },
+}
+const like = (id, o) => ({ a: EX[id].a, b: EX[id].b, stat: EX[id].stat, att: EX[id].att, ...o })
+Object.assign(EX, {
+  hswall45: like('hswall', { name: 'Pino de cara a la pared', timed: 45, kg: null, tempo: 3, yt: 'chest to wall handstand hold', cues: EX.hswall.cues }),
+  hswall60: like('hswall', { name: 'Pino de cara a la pared', timed: 60, kg: null, tempo: 3, yt: 'chest to wall handstand hold', cues: EX.hswall.cues }),
+  pikebox: like('pikehold', { name: 'Pino en pica con pies en un banco', timed: 30, kg: null, tempo: 3, yt: 'elevated pike handstand hold', stat: rect(84, 84, 30, 6) + ground(),
+    b: { ...pike, p: [62, 50], k1: [80, 66], f1: [94, 84] }, cues: ['Pies sobre un banco o cajón', 'Camina con las manos hasta tener la cadera arriba', 'Empuja el suelo, cuerpo en forma de L'] }),
+  pikepuE: like('pikepu', { name: 'Flexiones en pica con pies elevados', lo: 4, hi: 8, kg: null, tempo: 2.6, yt: 'elevated pike push up', cues: ['Pies sobre un banco, cadera arriba', 'Baja la cabeza delante de las manos', 'Empuja hasta estirar los brazos'] }),
+  neg5: like('neg', { name: 'Dominadas negativas (bajada en 5 s)', lo: 4, hi: 5, kg: null, tempo: 5, yt: 'negative pull ups', cues: EX.neg.cues }),
+  pull5: like('pull', { name: 'Dominadas', lo: 4, hi: 8, kg: null, tempo: 2.8, yt: 'pull up proper form women', cues: EX.pull.cues }),
+  chin: like('pull', { name: 'Dominadas supinas (chin-ups)', lo: 3, hi: 8, kg: null, tempo: 2.8, yt: 'chin up proper form', cues: ['Palmas hacia ti, a la anchura de los hombros', 'Pecho a la barra', 'Baja hasta estirar del todo'] }),
+  wpull: like('pull', { name: 'Dominadas con lastre', lo: 3, hi: 5, kg: 2.5, step: 1.25, unit: 'lastre', tempo: 2.8, yt: 'weighted pull up dip belt', cues: ['Mancuerna entre los pies o cinturón', 'Barbilla sobre la barra', 'Todas las reps limpias, sin balanceo'] }),
+  apull: like('pull', { name: 'Dominadas asistidas (máquina)', lo: 6, hi: 8, kg: 30, step: 2.5, unit: 'asistencia', assist: 1, tempo: 2.8, yt: 'assisted pull up machine',
+    cues: ['Rodillas en el cojín: MENOS kg = más difícil', 'Barbilla por encima de la barra', 'Baja lenta hasta estirar los brazos'] }),
+  bandpull: like('pull', { name: 'Dominadas con goma', lo: 5, hi: 8, kg: null, tempo: 2.8, yt: 'band assisted pull up',
+    cues: ['Goma en la barra, un pie o rodilla dentro', 'Barbilla sobre la barra', 'Cuando salgan 8, usa una goma más fina'] }),
+  latpd: like('pull', { name: 'Jalón al pecho', lo: 8, hi: 10, kg: 25, step: 2.5, unit: 'polea', tempo: 2.6, yt: 'lat pulldown proper form', stat: tower,
+    cues: ['Manos algo más abiertas que los hombros', 'Baja la barra al pecho alto, pecho arriba', 'Sube lenta con los brazos estirados'] }),
+  cablerow: like('row1', { name: 'Remo sentada en polea', lo: 8, hi: 10, uni: 0, kg: 20, step: 2.5, unit: 'polea', tempo: 2.6, yt: 'seated cable row', att: [],
+    cues: ['Pies en la plataforma, rodillas un poco dobladas', 'Tira hacia la barriga, pecho arriba', 'Junta los omóplatos y vuelve lenta'] }),
+  pushk: like('pushbw', { name: 'Flexiones con rodillas', lo: 8, hi: 12, kg: null, tempo: 2.2, yt: 'knee push up', a: kneeTop, b: kneeDown,
+    cues: ['Rodillas en el suelo, cuerpo recto de rodillas a cabeza', 'Pecho casi al suelo', 'Cuando salgan 12, pasa a flexiones normales'] }),
+  shm: like('ohp', { name: 'Press de hombros en máquina', lo: 8, hi: 10, kg: 10, step: 2.5, unit: 'máquina', tempo: 2.6, yt: 'shoulder press machine', att: [],
+    cues: ['Asas a la altura de los hombros', 'Empuja arriba sin arquear la espalda', 'Baja controlada'] }),
+  legp: like('goblet', { name: 'Prensa de piernas', lo: 10, hi: 12, kg: 40, step: 5, unit: 'máquina', tempo: 3, yt: 'leg press', att: [],
+    cues: ['Pies a la anchura de los hombros', 'Baja hasta 90° de rodilla', 'Empuja con los talones'] }),
+  rlunge: like('goblet', { name: 'Zancadas atrás con mancuernas', lo: 8, hi: 10, uni: 1, kg: 6, step: 2, unit: 'por mano', tempo: 3, yt: 'dumbbell reverse lunge', att: [{ t: 'db', rot: 90, dy: 2 }],
+    a: { ...S, e1: [60, 56], w1: [60, 72] }, b: { h: [58, 47], n: [58, 56], p: [60, 86], k1: [40, 90], f1: [42, 112], k2: [74, 108], f2: [92, 112], e1: [60, 70], w1: [60, 86] },
+    cues: ['Paso largo atrás', 'Rodilla de atrás casi al suelo', 'Empuja con el pie de delante'] }),
+  hipt: like('dbrdl', { name: 'Hip thrust', lo: 10, hi: 12, kg: 20, step: 5, unit: 'total', tempo: 2.6, yt: 'hip thrust beginner', att: [],
+    cues: ['Espalda alta en el banco', 'Sube la cadera hasta quedar recta', 'Aguanta 1 s con glúteos fuertes'] }),
+  hollow30: like('hollow', { name: 'Hollow body (barquita)', timed: 30, kg: null, tempo: 3, yt: 'hollow body hold', cues: EX.hollow.cues }),
+  hollow40: like('hollow', { name: 'Hollow body (barquita)', timed: 40, kg: null, tempo: 3, yt: 'hollow body hold', cues: EX.hollow.cues }),
+  hang40: like('hang', { name: 'Colgada activa', timed: 40, kg: null, tempo: 3, yt: 'active dead hang', cues: EX.hang.cues }),
+  plank: like('hollow', { name: 'Plancha', timed: 40, kg: null, tempo: 3, yt: 'plank', a: { ...plankA, e1: [36, 104], w1: [26, 112] }, b: { ...plankA, e1: [36, 104], w1: [26, 112] }, stat: ground(),
+    cues: ['Antebrazos en el suelo, cuerpo recto', 'Glúteos y abdomen fuertes', 'Respira, no subas el culo'] }),
+})
+// ⇄ alternatives for every exercise (machine busy, too hard, too easy)
+const ALT = {
+  wallwalk: ['pikebox', 'pikehold', 'hswall'], pikehold: ['pikebox', 'wallwalk'], hswall: ['wallwalk', 'pikebox'], hswall45: ['kickup', 'wallwalk'], hswall60: ['hswtap', 'toepull'],
+  kickup: ['wallwalk', 'hswall45'], toepull: ['kickup', 'hswall45'], freehs: ['toepull', 'kickup'], hspuneg: ['pikepuE', 'pikepu'], hswtap: ['hswall60', 'toepull'],
+  pikepu: ['pushk', 'ohp'], pikepuE: ['pikepu', 'shm'],
+  hang: ['scap', 'hang40'], hang40: ['scap', 'hang'], scap: ['hang', 'hang40'],
+  neg: ['apull', 'bandpull', 'invrow'], neg5: ['apull', 'bandpull'], apull: ['bandpull', 'neg', 'latpd'], pull: ['bandpull', 'neg5', 'apull'], pull5: ['chin', 'bandpull', 'wpull'], wpull: ['pull5', 'chin'], chin: ['latpd', 'pull5'], bandpull: ['apull', 'neg'],
+  invrow: ['row1', 'cablerow'], row1: ['cablerow', 'invrow'], latpd: ['apull', 'cablerow'],
+  pushbw: ['pushk'], pushk: ['pushbw'], ohp: ['shm', 'pikepu'], goblet: ['legp', 'rlunge'], dbrdl: ['hipt'],
+  hollow: ['plank', 'arch'], hollow30: ['plank', 'arch'], hollow40: ['plank', 'arch'], arch: ['hollow30'],
+}
+const optsOf = (base) => [base, ...(ALT[base] || [])]
+const ordOf = (set) => { const o = set.order; return Array.isArray(o) && o.length === 3 && ['A', 'B', 'C'].every((L) => o.includes(L)) ? o : ['A', 'B', 'C'] }
+const swOf = (set, base) => { const o = optsOf(base); return o[((set.sw || {})[base] || 0) % o.length] }
+
+// warm-up (≈4 min: wrists + shoulders, the pino needs both), cool-down (≈3 min)
+const WARM = [
+  { id: 'wrist', name: 'Muñecas a cuatro patas', dur: 45, tempo: 2.4, a: { h: [36, 80], n: [42, 86], p: [74, 86], k1: [76, 110], f1: [100, 112], e1: [42, 98], w1: [42, 112] }, b: { h: [44, 78], n: [50, 84], p: [80, 88], k1: [76, 110], f1: [100, 112], e1: [44, 98], w1: [42, 112] }, stat: ground(),
+    cues: ['Manos en el suelo, dedos hacia delante', 'Balancea el peso adelante y atrás', 'Luego dedos hacia las rodillas, suave'] },
+  { id: 'circ', name: 'Círculos de brazos', dur: 30, tempo: 1.2, a: { ...F, e1: [38, 42], w1: [22, 44], e2: [82, 42], w2: [98, 44] }, b: { ...F, e1: [42, 26], w1: [34, 12], e2: [78, 26], w2: [86, 12] }, stat: ground(),
+    cues: ['Círculos grandes, adelante y atrás', 'Hombros relajados'] },
+  { id: 'apart', name: 'Aperturas con goma', dur: 30, tempo: 1.6, a: { ...F, e1: [46, 50], w1: [56, 44], e2: [74, 50], w2: [64, 44] }, b: { ...F, e1: [36, 40], w1: [18, 40], e2: [84, 40], w2: [102, 40] }, stat: ground(), att: [{ t: 'band' }],
+    cues: ['Goma delante del pecho, brazos estirados', 'Abre hasta tocar el pecho, junta omóplatos', 'Sin goma: el mismo gesto'] },
+  { id: 'scpush', name: 'Flexiones escapulares', dur: 40, tempo: 2, a: plankA, b: { ...plankA, h: [26, 80], n: [35, 84] }, stat: ground(),
+    cues: ['Plancha alta, brazos rectos', 'Junta y separa los omóplatos', 'Sin doblar los codos'] },
+  { id: 'inch', name: 'Gusano (caminar con las manos)', dur: 50, tempo: 3.2, a: { h: [38, 98], n: [44, 90], p: [62, 62], k1: [64, 88], f1: [66, 112], e1: [43, 101], w1: [42, 112] }, b: plankA, stat: ground(),
+    cues: ['Manos al suelo con piernas estiradas', 'Camina con las manos hasta plancha', 'Vuelve y repite, lento'] },
+  { id: 'dhang', name: 'Colgada suave', dur: 20, tempo: 3, a: hangLow, b: { ...hangLow, h: [60, 43], n: [60, 51] }, stat: bar,
+    cues: ['Cuélgate de la barra, relajada', 'Despierta el agarre y los dorsales'] },
+]
+const COOL = [
+  { id: 'child', name: 'Postura del niño (dorsales)', dur: 45, tempo: 4, a: { h: [31, 106], n: [40, 104], p: [72, 100], k1: [52, 110], f1: [80, 112], e1: [22, 108], w1: [6, 110] }, b: { h: [29, 106], n: [38, 104], p: [74, 98], k1: [52, 110], f1: [80, 112], e1: [20, 108], w1: [5, 110] }, stat: ground(),
+    cues: ['Siéntate sobre los talones', 'Brazos largos hacia delante', 'Respira lento por la barriga'] },
+  { id: 'pec', name: 'Pectoral en la pared', dur: 60, tempo: 4, a: { ...S, e1: [42, 40], w1: [24, 40] }, b: { ...S, n: [62, 39], h: [63, 30], e1: [42, 40], w1: [24, 40] }, stat: rect(16, 10, 6, 104) + ground(),
+    cues: ['Brazo estirado atrás contra la pared', 'Gira el cuerpo hacia fuera', '30 s cada lado'] },
+  { id: 'wstr', name: 'Estiramiento de muñecas', dur: 40, tempo: 4, a: { h: [36, 80], n: [42, 86], p: [74, 86], k1: [76, 110], f1: [100, 112], e1: [42, 98], w1: [42, 112] }, b: { h: [32, 82], n: [38, 88], p: [70, 92], k1: [76, 110], f1: [100, 112], e1: [42, 98], w1: [42, 112] }, stat: ground(),
+    cues: ['Dedos hacia las rodillas, palmas en el suelo', 'Lleva el culo atrás suave', '20 s, luego dorso de la mano'] },
+  { id: 'cross', name: 'Hombro cruzado', dur: 50, tempo: 4, a: { ...F, e1: [66, 44], w1: [80, 42], e2: [72, 56], w2: [66, 46] }, b: { ...F, e1: [67, 45], w1: [82, 43], e2: [72, 56], w2: [67, 47] }, stat: ground(),
+    cues: ['Brazo estirado cruzando el pecho', 'La otra mano lo acerca', '25 s cada lado'] },
+]
+for (const x of [...Object.values(EX), ...WARM, ...COOL]) { x._a = norm(x.a); x._b = norm(x.b) }
+
+// ───────────────────────── levels ─────────────────────────
+// Two tracks with their own level: PINO (handstand, exercise A1) and DOMINADAS (pull-up, A2 + accessories).
+const HS_LV = [null,
+  { name: 'Base', need: 'menos de 30 s de pino contra la pared', A: 'wallwalk', B: 'hswall', C: 'pikehold' },
+  { name: 'Pared', need: '30 s+ contra la pared', A: 'kickup', B: 'hswall45', C: 'toepull' },
+  { name: 'Libre', need: '60 s contra la pared o 3 s+ libre', A: 'freehs', B: 'hswall60', C: 'freehs' },
+]
+const PU_LV = [null,
+  { name: 'Base', need: '0 dominadas', A: 'neg', B: 'apull', C: 'neg',
+    acc: { A: [['pikepu', 'invrow'], ['hollow', 'hang']], B: [['pushk', 'row1'], ['goblet', 'scap']], C: [['ohp', 'latpd'], ['dbrdl', 'hollow']] } },
+  { name: 'Primera', need: '1–4 dominadas', A: 'pull', B: 'neg5', C: 'bandpull',
+    acc: { A: [['pikepuE', 'invrow'], ['hollow30', 'hang40']], B: [['pushbw', 'row1'], ['goblet', 'scap']], C: [['ohp', 'latpd'], ['dbrdl', 'hollow30']] } },
+  { name: 'Volumen', need: '5+ dominadas', A: 'pull5', B: 'wpull', C: 'pull5',
+    acc: { A: [['hspuneg', 'invrow'], ['hollow40', 'arch']], B: [['pushbw', 'row1'], ['goblet', 'hswtap']], C: [['ohp', 'chin'], ['dbrdl', 'hollow40']] } },
+]
+const TITLES = { A: 'Pino + dominadas · hombros', B: 'Pared + tirón · pierna', C: 'Equilibrio + espalda · glúteo' }
+const lvOf = (set) => ({ h: Math.min(3, Math.max(1, (set.lvl || {}).h || 1)), p: Math.min(3, Math.max(1, (set.lvl || {}).p || 1)) })
+function dayOf(d, set) {
+  const lv = lvOf(set), H = HS_LV[lv.h], P = PU_LV[lv.p]
+  return { title: TITLES[d], blocks: [{ L: 'A', R: 4, ex: [H[d], P[d]] }, { L: 'B', R: 3, ex: P.acc[d][0] }, { L: 'C', R: 3, ex: P.acc[d][1] }] }
+}
+// level suggested by the last test
+function suggest(t) {
+  if (!t) return null
+  return { p: t.pull >= 5 ? 3 : t.pull >= 1 ? 2 : 1, h: (t.free >= 3 || t.wall >= 60) ? 3 : t.wall >= 30 ? 2 : 1 }
+}
+// milestones (months from day 1, 3 sessions/week, starting from zero). Honest ranges for an adult beginner.
+const MILE = {
+  pull: [{ v: 1, t: '1ª dominada', m: [3, 5] }, { v: 5, t: '5 dominadas', m: [8, 12] }, { v: 10, t: '10 dominadas', m: [14, 20] }, { v: 15, t: '15 dominadas 🎯', m: [22, 32] }],
+  hs: [{ k: 'wall', v: 60, t: '60 s contra la pared', m: [2, 3] }, { k: 'free', v: 10, t: '10 s de pino libre', m: [6, 9] }, { k: 'free', v: 30, t: '30 s libre', m: [10, 16] }, { k: 'free', v: 60, t: '60 s libre 🎯', m: [16, 26] }],
+}
+
+// ───────────────────────── store (only on this phone, localStorage) ─────────────────────────
+const KEY = 'pino-dominadas-v1'
+const DEF_SET = { trans: 15, rest: { A: 60, B: 40, C: 30 }, blockRest: 40, sw: {}, warm: true, cool: true, sound: true, lvl: { h: 1, p: 1 } }
+const mergeSet = (x) => { x = x || {}; return { ...DEF_SET, ...x, rest: { ...DEF_SET.rest, ...(x.rest || {}) }, sw: { ...(x.sw || {}) }, lvl: { ...DEF_SET.lvl, ...(x.lvl || {}) } } }
+let store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} } })()
+store.kg = store.kg || {}; store.sessions = store.sessions || []; store.tests = store.tests || []
+store.prof = store.prof || { kg: 65, cm: 170 }
+store.set = mergeSet(store.set)
+store.start = store.start || new Date().toISOString().slice(0, 10)
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch {} }
+save()
+const kgOf = (id) => (store.kg[id] != null ? store.kg[id] : EX[id].kg)
+
+// ───────────────────────── helpers ─────────────────────────
+const $ = (s) => document.querySelector(s)
+const app = $('#app')
+const mmss = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }
+const fmtKg = (k) => (Number.isInteger(k) ? k : k.toFixed(2).replace(/0$/, '').replace('.', ','))
+const repsTxt = (x) => x.timed ? x.timed + ' s' : (x.lo === x.hi ? x.hi : x.lo + '–' + x.hi) + ' reps'
+const sideTxt = (x) => x.uni ? 'por lado' : ''
+const workEst = (x) => x.timed || x.hi * (x.uni ? 2 : 1) * (x.tempo > 3.5 ? 7 : 3) + 8
+const yt = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q)
+const kgTxt = (id) => { const x = EX[id]; return x.kg == null ? 'peso corporal' : fmtKg(kgOf(id)) + ' kg ' + (x.unit || '') }
+const lastTest = () => store.tests[store.tests.length - 1] || null
+const best = (k) => store.tests.reduce((a, t) => Math.max(a, t[k] || 0), 0)
+const addMonths = (iso, m) => { const d = new Date(iso + 'T12:00:00'); d.setMonth(d.getMonth() + m); return d }
+const monTxt = (d) => d.toLocaleDateString('es', { month: 'short', year: 'numeric' }).replace('.', '')
+
+function buildSteps(day, set) {
+  const D = dayOf(day, set), st = []
+  if (set.warm) WARM.forEach((m) => st.push({ k: 'move', ph: 'Calentamiento', m, dur: m.dur }))
+  ordOf(set).map((L) => D.blocks.find((b) => b.L === L)).forEach((b, bi) => {
+    const pd = bi === 0 ? 30 : set.blockRest
+    if (pd > 0) st.push({ k: 'prep', ph: 'Bloque ' + b.L, L: b.L, dur: pd })
+    for (let r = 1; r <= b.R; r++) {
+      st.push({ k: 'work', ph: 'Bloque ' + b.L, ex: swOf(set, b.ex[0]), base: b.ex[0], L: b.L, code: b.L + '1', r, R: b.R })
+      if (set.trans > 0) st.push({ k: 'trans', ph: 'Bloque ' + b.L, dur: set.trans })
+      st.push({ k: 'work', ph: 'Bloque ' + b.L, ex: swOf(set, b.ex[1]), base: b.ex[1], L: b.L, code: b.L + '2', r, R: b.R })
+      if (r < b.R && set.rest[b.L] > 0) st.push({ k: 'rest', ph: 'Bloque ' + b.L, dur: set.rest[b.L] })
+    }
+  })
+  if (set.cool) COOL.forEach((m) => st.push({ k: 'move', ph: 'Vuelta a la calma', m, dur: m.dur }))
+  st.push({ k: 'done', ph: '¡Hecho!' })
+  return st
+}
+const stepEst = (s) => s.dur || (s.k === 'work' ? workEst(EX[s.ex]) : 0)
+const totalEst = (st) => st.reduce((a, s) => a + stepEst(s), 0)
+function nextDay() {
+  const last = store.sessions[store.sessions.length - 1]
+  return last ? { A: 'B', B: 'C', C: 'A' }[last.day] : 'A'
+}
+function lastSets(id) {
+  for (let i = store.sessions.length - 1; i >= 0; i--) {
+    const ss = store.sessions[i].sets.filter((s) => s.ex === id)
+    if (ss.length) return ss
+  }
+  return null
+}
+const touch = () => {}
+// ───────────────────────── animation loop ─────────────────────────
+let anims = []
+function animate(el, ex) { anims.push({ el, ex, t0: performance.now() }) }
+let lastFrame = 0
+function frame(t) {
+  if (t - lastFrame > 33) {
+    lastFrame = t
+    for (const a of anims) {
+      if (!a.el.isConnected) continue
+      const ph = ((t - a.t0) / 1000 / a.ex.tempo) % 1
+      const s = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI)
+      a.el.innerHTML = svgAt(a.ex, s)
+    }
+    anims = anims.filter((a) => a.el.isConnected)
+  }
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+
+// ───────────────────────── sound + wake lock ─────────────────────────
+let ac = null
+function unlockAudio() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'ambient' // mix with his music
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)()
+    if (ac.state === 'suspended') ac.resume()
+    const o = ac.createOscillator(), g = ac.createGain(); g.gain.value = 0; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.01)
+  } catch {}
+}
+function beep(f = 880, d = 0.12, v = 0.35) {
+  if (!store.set.sound || !ac) return
+  try {
+    const o = ac.createOscillator(), g = ac.createGain()
+    o.frequency.value = f; o.type = 'sine'
+    g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d)
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + 0.02)
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate(60)
+}
+let wake = null
+async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null }) } } catch {} }
+// ───────────────────────── session ─────────────────────────
+let cur = store.cur || null, steps = null, tick = null, lastBeep = null
+function persist() { store.cur = cur; save() }
+function start(day) {
+  unlockAudio(); keepAwake()
+  cur = { day, set: JSON.parse(JSON.stringify(store.set)), i: 0, start: Date.now(), stepStart: Date.now(), pausedAt: null, sets: [], }
+  persist(); run()
+}
+function resume() { unlockAudio(); keepAwake(); if (cur.pausedAt) unpause(); run() }
+function run() { steps = buildSteps(cur.day, cur.set); renderRun(); clearInterval(tick); tick = setInterval(onTick, 250) }
+function now() { return cur.pausedAt || Date.now() }
+const stepEl = () => (now() - cur.stepStart) / 1000
+const sessEl = () => (now() - cur.start) / 1000
+function go(i) {
+  if (i < cur.i) cur.sets = cur.sets.filter((s) => s.step < i) // going back undoes what was logged there
+  cur.i = Math.max(0, Math.min(i, steps.length - 1)); cur.stepStart = Date.now(); if (cur.pausedAt) cur.pausedAt = Date.now()
+  lastBeep = null; persist()
+  if (steps[cur.i].k === 'done') return finish()
+  renderRun()
+  document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash')
+}
+function pause() { cur.pausedAt = Date.now(); persist(); renderRun() }
+function unpause() { const d = Date.now() - cur.pausedAt; cur.stepStart += d; cur.start += d; cur.pausedAt = null; persist(); renderRun() }
+function onTick() {
+  if (!cur || !steps) return
+  const s = steps[cur.i], el = stepEl()
+  const ck = $('#clock'); if (ck) ck.textContent = mmss(sessEl())
+  if (cur.pausedAt) return
+  if (s.dur && (s.k !== 'work')) {
+    const left = s.dur - el
+    const b = $('#big'); if (b) { b.textContent = left > 60 ? mmss(left) : Math.ceil(Math.max(0, left)); b.classList.toggle('warn', left <= 5) }
+    const rg = $('#ringc'); if (rg) rg.style.strokeDashoffset = String(628 * (1 - Math.max(0, left) / s.dur))
+    const sec = Math.ceil(left)
+    if (sec <= 3 && sec >= 1 && lastBeep !== sec) { lastBeep = sec; beep(660, 0.1) }
+    if (left <= 0) { beep(1046, 0.35, 0.45); go(cur.i + 1) }
+    return
+  }
+  if (s.k === 'work') {
+    const x = EX[s.ex]
+    if (x.timed) {
+      const left = x.timed - el, b = $('#big')
+      if (b) b.textContent = Math.ceil(Math.max(0, left))
+      const sec = Math.ceil(left)
+      if (sec <= 3 && sec >= 1 && lastBeep !== sec) { lastBeep = sec; beep(660, 0.1) }
+      if (left <= 0) { beep(1046, 0.35, 0.45); logWork(); go(cur.i + 1) }
+    } else {
+      const e = workEst(x), bar = $('#estbar'), t = $('#estt')
+      if (bar) bar.style.width = Math.min(100, (el / e) * 100) + '%'
+      if (t) t.textContent = mmss(el) + ' / ≈' + mmss(e)
+    }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cur && steps) { keepAwake(); onTick() } })
+
+let pend = {} // per work step: kg + reps chosen on screen
+function logWork() {
+  const s = steps[cur.i], x = EX[s.ex]
+  const kg = x.kg == null ? null : pend.kg
+  const reps = x.timed ? x.timed : x.dist ? null : pend.reps
+  cur.sets.push({ step: cur.i, ex: s.ex, code: s.code, r: s.r, kg, reps })
+  if (kg != null) { store.kg[s.ex] = kg; touch() }
+  persist()
+}
+function nextWork(from) { for (let j = from; j < steps.length; j++) if (steps[j].k === 'work') return steps[j]; return null }
+
+// ───────────────────────── run screens ─────────────────────────
+function shell(inner, bot) {
+  const st = steps[cur.i], pct = (steps.slice(0, cur.i).reduce((a, s) => a + stepEst(s), 0) / totalEst(steps)) * 100
+  return `<div class="run">
+    <div class="top"><div class="topbar">
+      <button class="ib" id="x" aria-label="Salir">✕</button>
+      <div class="ph">Día ${cur.day} · ${st.ph}</div>
+      <div class="clock" id="clock">${mmss(sessEl())}</div>
+      <button class="ib" id="plan" aria-label="Plan">📋</button>
+      <button class="ib" id="pz" aria-label="Pausa">${cur.pausedAt ? '▶' : '⏸'}</button>
+    </div><div class="prog"><i style="width:${pct}%"></i></div></div>
+    <div class="mid">${inner}</div>
+    <div class="bot">${bot}</div>
+    ${cur.pausedAt ? '<div class="paused"><button class="btn" id="up" style="width:220px">▶ Seguir</button></div>' : ''}
+  </div>`
+}
+function nextCard(n, title = 'Siguiente') {
+  if (!n) return ''
+  const x = EX[n.ex]
+  return `<div class="card next"><svg class="fig mini" id="nf"></svg><div>
+    <div class="t">${title}</div><div class="nm"><span class="code">${n.code}</span> ${x.name}</div>
+    <div class="dt">${repsTxt(x)} ${sideTxt(x)} · ${kgTxt(n.ex)}</div></div></div>`
+}
+let planOpen = false, planAlt = null
+function planPeek() {
+  const D = dayOf(cur.day, cur.set)
+  return `<div class="card peek" id="peek"><div class="t">Hoy · toca para ver, reordenar o cambiar</div>
+    ${ordOf(cur.set).map((L) => { const b = D.blocks.find((z) => z.L === L); return `<div class="pk"><b>${L}</b> ${b.ex.map((id) => EX[swOf(cur.set, id)].name).join(' + ')}</div>` }).join('')}</div>`
+}
+function blockState(L) {
+  const ws = steps.map((z, i) => [z, i]).filter(([z]) => z.k === 'work' && z.L === L)
+  if (ws.every(([, i]) => i < cur.i)) return 'done'
+  if (ws.some(([, i]) => i < cur.i) || (steps[cur.i].k === 'work' && steps[cur.i].L === L)) return 'on'
+  return 'free'
+}
+function renderPlan() {
+  let ov = document.getElementById('planov')
+  if (!planOpen || !cur || !steps) { if (ov) ov.remove(); return }
+  const keep = ov ? ov.querySelector('.planbox').scrollTop : 0
+  if (!ov) { ov = document.createElement('div'); ov.id = 'planov'; ov.className = 'planov'; document.body.appendChild(ov) }
+  const D = dayOf(cur.day, cur.set), ord = ordOf(cur.set)
+  const st = Object.fromEntries(ord.map((L) => [L, blockState(L)]))
+  const tag = { done: '<span class="chip">✓ hecho</span>', on: '<span class="chip go">ahora</span>', free: '' }
+  ov.innerHTML = `<div class="planbox">
+    <div class="row between" style="margin-bottom:8px"><div class="daytitle">Plan de hoy · Día ${cur.day}</div><button class="ib" id="plx">✕</button></div>
+    <div class="sub" style="margin-bottom:8px">El reloj sigue. ↑↓ = cambia el orden de los bloques (si no los has empezado) · ⇄ = alternativas si la máquina está ocupada o es demasiado difícil.</div>
+    ${ord.map((L, k) => { const b = D.blocks.find((z) => z.L === L), free = st[L] === 'free'
+      const canUp = free && k > 0 && st[ord[k - 1]] === 'free', canDn = free && k < 2 && st[ord[k + 1]] === 'free'
+      return `<div class="card pblk ${st[L]}">
+        <div class="row between"><div class="daytitle" style="font-size:16px">${k + 1}. Bloque ${L} <span class="muted" style="font-size:13px;font-weight:600">· ${b.R} rondas</span> ${tag[st[L]]}</div>
+          <div class="row" style="gap:6px">${canUp ? `<button class="mb" data-bup="${k}">↑</button>` : ''}${canDn ? `<button class="mb" data-bdn="${k}">↓</button>` : ''}</div></div>
+        ${b.ex.map((base, j) => { const id = swOf(cur.set, base), x = EX[id], n = optsOf(base).length
+          return `<div class="exl"><span class="code">${L}${j + 1}</span><span class="n">${x.name}<br><span class="faint" style="font-size:12px">${repsTxt(x)} ${sideTxt(x)} · ${kgTxt(id)}</span></span>${n > 1 && st[L] !== 'done' ? `<button class="mb ${planAlt === base ? 'on' : ''}" data-palt="${base}">⇄</button>` : ''}</div>
+          ${planAlt === base ? `<div class="altlist">${optsOf(base).map((oid, q) => `<button class="altb ${oid === id ? 'on' : ''}" data-ppick="${base}:${q}"><b>${EX[oid].name}</b><span>${repsTxt(EX[oid])} ${sideTxt(EX[oid])} · ${kgTxt(oid)}</span></button>`).join('')}</div>` : ''}` }).join('')}
+      </div>` }).join('')}
+    <button class="btn" id="plok" style="margin-top:6px">Cerrar</button>
+  </div>`
+  ov.querySelector('.planbox').scrollTop = keep
+  const rebuild = () => { persist(); steps = buildSteps(cur.day, cur.set); renderRun() }
+  const swapB = (a, b) => { const o = [...ord]; [o[a], o[b]] = [o[b], o[a]]; cur.set.order = o; rebuild() }
+  ov.querySelectorAll('[data-bup]').forEach((e) => (e.onclick = () => swapB(+e.dataset.bup - 1, +e.dataset.bup)))
+  ov.querySelectorAll('[data-bdn]').forEach((e) => (e.onclick = () => swapB(+e.dataset.bdn, +e.dataset.bdn + 1)))
+  ov.querySelectorAll('[data-palt]').forEach((e) => (e.onclick = () => { planAlt = planAlt === e.dataset.palt ? null : e.dataset.palt; renderPlan() }))
+  ov.querySelectorAll('[data-ppick]').forEach((e) => (e.onclick = () => { const [base, q] = e.dataset.ppick.split(':'); cur.set.sw = { ...(cur.set.sw || {}), [base]: +q }; planAlt = null; rebuild() }))
+  const close = () => { planOpen = false; planAlt = null; renderPlan() }
+  ov.querySelector('#plx').onclick = close; ov.querySelector('#plok').onclick = close
+  ov.onclick = (e) => { if (e.target === ov) close() }
+}
+function renderRun() {
+  anims = []
+  const s = steps[cur.i]
+  let inner = '', bot = `<button class="btn sec" id="back" style="flex:0 0 70px">◀</button>`
+  if (s.k === 'move') {
+    const grp = steps.filter((z) => z.k === 'move' && z.ph === s.ph), idx = grp.indexOf(s) + 1
+    inner = `<div class="kind prep">${s.ph} · ${idx}/${grp.length}</div><svg class="fig" id="f"></svg>
+      <div class="exname">${s.m.name}</div><div class="big" id="big">${s.dur}</div>
+      <ul class="cues">${s.m.cues.map((c) => `<li>${c}</li>`).join('')}</ul>${planPeek()}`
+    bot += `<button class="btn sec" id="plus">+15 s</button><button class="btn" id="skip">Saltar ›</button>`
+  } else if (s.k === 'work') {
+    const x = EX[s.ex], ls = lastSets(s.ex), already = cur.sets.filter((z) => z.ex === s.ex)
+    const prev = already[already.length - 1]
+    pend = { kg: x.kg == null ? null : (prev && prev.kg != null ? prev.kg : kgOf(s.ex)), reps: prev && prev.reps ? prev.reps : x.hi }
+    const lastTxt = ls ? 'Última vez: ' + (ls[0].kg != null ? fmtKg(ls[0].kg) + ' kg × ' : '') + ls.map((z) => z.reps ?? '✓').join(', ') : (x.kg != null ? 'Primera vez: ajusta el peso en la 1ª serie' : 'Primera vez: hazlo con buena técnica')
+    inner = `<div class="kind" style="color:var(--sport)"><span class="code">${s.code}</span> &nbsp;Serie ${s.r}/${s.R}</div>
+      <svg class="fig" id="f"></svg>
+      <div class="exname">${x.name}</div>
+      ${x.timed ? `<div class="big" id="big">${x.timed}</div><div class="last">segundos · si no aguantas, descansa y sigue</div>` : `<div class="target">${x.lo === x.hi ? x.hi : x.lo + '–' + x.hi} <small>reps ${sideTxt(x)}</small></div>`}
+      <div class="last">${lastTxt}</div>
+      ${x.timed ? '' : `<div class="steppers">
+        ${x.kg == null ? `<div class="stp"><div class="lab">Peso</div><div class="val" style="margin-top:12px">corporal</div></div>` : `<div class="stp"><div class="lab">${x.assist ? 'Asistencia' : 'Peso'}</div><div class="ctl"><button id="km">−</button><div><div class="val" id="kv">${fmtKg(pend.kg)}</div><div class="unit">kg ${x.unit || ''}</div></div><button id="kp">+</button></div></div>`}
+        <div class="stp"><div class="lab">Reps hechas</div><div class="ctl"><button id="rm">−</button><div><div class="val" id="rv">${pend.reps}</div><div class="unit">${sideTxt(x) || '&nbsp;'}</div></div><button id="rp">+</button></div></div>
+      </div>
+      <div class="estbar"><i id="estbar"></i></div><div class="last" id="estt">0:00 / ≈${mmss(workEst(x))}</div>`}
+      <ul class="cues">${x.cues.map((c) => `<li>${c}</li>`).join('')}</ul>
+      <div style="text-align:center;margin-top:8px"><a href="${yt(x.yt)}" target="_blank" rel="noopener">▶ Ver vídeo</a></div>
+      ${optsOf(s.base).length > 1 ? `<details class="card alts"><summary>⇄ ¿Ocupado o muy difícil? Cambia</summary>
+        <div class="sub" style="margin:6px 0">Cambia este ejercicio para el resto de la sesión.</div>
+        ${optsOf(s.base).map((id, k) => `<button class="altb ${id === s.ex ? 'on' : ''}" data-pick="${k}"><b>${EX[id].name}</b><span>${repsTxt(EX[id])} ${sideTxt(EX[id])} · ${kgTxt(id)}</span></button>`).join('')}
+      </details>` : ''}`
+    bot += `<button class="btn" id="done">${x.timed ? 'Saltar ›' : '✓ Hecho'}</button>`
+  } else {
+    const n = nextWork(cur.i + 1)
+    const label = s.k === 'trans' ? 'Cambio rápido' : s.k === 'rest' ? 'Descanso' : 'Prepara el bloque ' + s.L
+    let extra = ''
+    if (s.k === 'prep') {
+      const b = dayOf(cur.day, cur.set).blocks.find((z) => z.L === s.L)
+      extra = `<div class="card">${b.ex.map((bid) => swOf(cur.set, bid)).map((id, k) => `<div class="exl"><span class="code">${s.L}${k + 1}</span><span class="n">${EX[id].name}</span><span class="m">${b.R}× ${repsTxt(EX[id])} · ${kgTxt(id)}</span></div>`).join('')}</div>
+        <div class="last">Prepara el material de los dos ejercicios y quédate cerca.</div>`
+    }
+    inner = `<div class="kind ${s.k}" style="margin-top:6px">${label}</div>
+      <div class="ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/><circle id="ringc" cx="110" cy="110" r="100" fill="none" stroke="${s.k === 'trans' ? '#fbbf24' : s.k === 'prep' ? '#33b679' : '#2dd4bf'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="628" stroke-dashoffset="0"/></svg><div class="big" id="big">${s.dur}</div></div>
+      <div class="btns2"><button class="btn sec small" id="plus">+15 s</button><button class="btn sec small" id="skip">Saltar ›</button></div>
+      ${nextCard(n)}${extra}`
+    bot += `<button class="btn" id="skip2">¡Vamos! ›</button>`
+  }
+  app.innerHTML = shell(inner, bot)
+  const f = $('#f'); if (f) animate(f, s.k === 'move' ? s.m : EX[s.ex])
+  const nf = $('#nf'), n = nextWork(cur.i + 1); if (nf && n) animate(nf, EX[n.ex])
+  $('#x').onclick = () => { if (confirm('¿Sales de la sesión? Puedes seguirla luego desde el inicio.')) { clearInterval(tick); steps = null; planOpen = false; renderPlan(); home() } }
+  $('#pz').onclick = () => (cur.pausedAt ? unpause() : pause())
+  $('#plan').onclick = () => { planOpen = true; renderPlan() }
+  const pk = $('#peek'); if (pk) pk.onclick = () => { planOpen = true; renderPlan() }
+  renderPlan()
+  const up = $('#up'); if (up) up.onclick = unpause
+  $('#back').onclick = () => go(cur.i - 1)
+  const on = (id, fn) => { const e = $('#' + id); if (e) e.onclick = fn }
+  on('skip', () => go(cur.i + 1)); on('skip2', () => go(cur.i + 1))
+  on('plus', () => { cur.stepStart += 15000; persist(); lastBeep = null; onTick() })
+  on('done', () => { if (s.k === 'work') logWork(); beep(880, 0.15); go(cur.i + 1) })
+  if (s.k === 'work') {
+    const x = EX[s.ex]
+    const setK = (d) => { pend.kg = Math.max(0, Math.round((pend.kg + d) * 100) / 100); $('#kv').textContent = fmtKg(pend.kg) }
+    const setR = (d) => { pend.reps = Math.max(0, pend.reps + d); $('#rv').textContent = pend.reps }
+    on('km', () => setK(-x.step)); on('kp', () => setK(x.step)); on('rm', () => setR(-1)); on('rp', () => setR(1))
+    document.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => {
+      cur.set.sw = { ...(cur.set.sw || {}), [s.base]: +b.dataset.pick }
+      persist(); steps = buildSteps(cur.day, cur.set); renderRun()
+    }))
+  }
+  onTick()
+}
+
+function finish() {
+  clearInterval(tick)
+  const dur = Math.round((Date.now() - cur.start) / 1000)
+  const sess = { id: 's' + cur.start, day: cur.day, date: new Date(cur.start).toISOString(), dur, sets: cur.sets.map(({ step, ...z }) => z) }
+  // progression: every set at the top of the range → +1 step next time; any set under the range → −1 step
+  const notes = []
+  for (const id of [...new Set(sess.sets.map((z) => z.ex))]) {
+    const x = EX[id], ss = sess.sets.filter((z) => z.ex === id)
+    let msg = '', cls = ''
+    if (x.kg != null && !x.timed && ss.length) {
+      const kg = ss[ss.length - 1].kg
+      if (x.assist) {
+        if (ss.every((z) => z.reps >= x.hi)) { store.kg[id] = Math.max(0, kg - x.step); msg = `⬆ Próximo día ${fmtKg(Math.max(0, kg - x.step))} kg de ayuda`; cls = 'up' }
+        else if (ss.some((z) => z.reps < x.lo)) { store.kg[id] = kg + x.step; msg = `⬇ Próximo día ${fmtKg(kg + x.step)} kg de ayuda`; cls = 'down' }
+        else { store.kg[id] = kg; msg = `= Repite ${fmtKg(kg)} kg y suma reps` }
+      } else if (ss.every((z) => z.reps >= x.hi)) { store.kg[id] = kg + x.step; msg = `⬆ Próximo día ${fmtKg(kg + x.step)} kg`; cls = 'up' }
+      else if (ss.some((z) => z.reps < x.lo)) { store.kg[id] = Math.max(x.step, kg - x.step); msg = `⬇ Próximo día ${fmtKg(Math.max(x.step, kg - x.step))} kg`; cls = 'down' }
+      else { store.kg[id] = kg; msg = `= Repite ${fmtKg(kg)} kg y suma reps` }
+    } else if (x.kg == null && !x.timed && ss.every((z) => z.reps >= x.hi)) { msg = '⬆ ¡Rango completo! Prueba la versión más difícil (⇄)'; cls = 'up' }
+    notes.push({ id, ss, msg, cls })
+  }
+  store.sessions.push(sess); store.cur = null; cur = null; save(); steps = null
+  anims = []
+  const testDue = !lastTest() || (Date.now() - Date.parse(lastTest().date)) > 27 * 864e5
+  app.innerHTML = `<div class="wrap">
+    <div class="head"><div class="badge">🏆</div><div><h1>¡Sesión hecha!</h1><div class="sub">Día ${sess.day} · ${TITLES[sess.day]}</div></div></div>
+    <div class="accline"></div>
+    <div class="card row between"><div><div class="muted">Duración</div><div class="daytitle">${mmss(dur)}</div></div>
+      <div><div class="muted">Series</div><div class="daytitle">${sess.sets.length}</div></div>
+      <div><div class="muted">Sesiones</div><div class="daytitle">${store.sessions.length}</div></div></div>
+    <div class="card"><table class="sum">${notes.map((n) => `<tr><td><b>${EX[n.id].name}</b><br><span class="muted">${n.ss.map((z) => (z.kg != null ? fmtKg(z.kg) + '×' : '') + (z.reps == null ? '✓' : z.reps + (EX[n.id].timed ? ' s' : ''))).join(' · ')}</span></td><td class="${n.cls}" style="text-align:right">${n.msg}</td></tr>`).join('')}</table>
+      <div class="faint" style="font-size:12px;margin-top:8px">Los pesos del próximo día ya se han ajustado solos.</div></div>
+    ${testDue ? `<div class="card hot"><b>Toca test 📏</b><div class="sub" style="margin:4px 0 8px">Hace un mes (o nunca) que no mides tu máximo. Hazlo el próximo día, fresca, antes de entrenar.</div><button class="btn sec small" id="gotest">Ir al test</button></div>` : ''}
+    <button class="btn" id="h">Volver al inicio</button>
+    <div class="card" style="margin-top:12px"><b>Ahora:</b> proteína (≈25–30 g) y agua. Descansa un día antes de la próxima 💪</div>
+  </div>`
+  $('#h').onclick = home
+  const gt = $('#gotest'); if (gt) gt.onclick = () => planPage('test')
+  if (wake) { wake.release().catch(() => {}); wake = null }
+}
+
+// ───────────────────────── home ─────────────────────────
+function goalBars() {
+  const p = best('pull'), f = best('free')
+  return `<div class="goal"><div class="gl"><span>💪 Dominadas</span><span>${p} / 15</span></div><div class="gb"><i style="width:${Math.min(100, p / 15 * 100)}%"></i></div></div>
+    <div class="goal"><div class="gl"><span>🤸 Pino libre</span><span>${f} / 60 s</span></div><div class="gb"><i style="width:${Math.min(100, f / 60 * 100)}%"></i></div></div>`
+}
+function weekStrip() {
+  const d = new Date(); d.setHours(0, 0, 0, 0); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'], train = [0, 2, 4]
+  return `<div class="week">${days.map((n, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i)
+    const done = store.sessions.some((z) => new Date(z.date).toDateString() === x.toDateString())
+    return `<span class="${done ? 'dn' : train.includes(i) ? 'tr' : ''}">${n}${done ? ' ✓' : ''}</span>` }).join('')}</div>`
+}
+function home() {
+  anims = []; planOpen = false; { const o = document.getElementById('planov'); if (o) o.remove() }
+  if (!store.seen) return planPage()
+  const nd = nextDay(), set = store.set, lv = lvOf(set)
+  const hist = store.sessions.slice(-8).reverse()
+  const wk = store.sessions.filter((z) => Date.now() - Date.parse(z.date) < 7 * 864e5).length
+  const dayCard = (d) => {
+    const D = dayOf(d, set), est = totalEst(buildSteps(d, set))
+    return `<div class="card ${d === nd ? 'hot' : ''}">
+      <div class="row between"><div class="daytitle">Día ${d} <span class="muted" style="font-weight:600;font-size:15px">· ${D.title}</span></div>${d === nd ? '<span class="chip go">TOCA</span>' : ''}</div>
+      <div style="margin:8px 0 10px">${D.blocks.map((b) => b.ex.map((id, k) => { const e = swOf(set, id)
+        return `<div class="exl"><span class="code">${b.L}${k + 1}</span><span class="n">${EX[e].name}</span><span class="m">${b.R}× ${repsTxt(EX[e])}<br>${kgTxt(e)}</span>${ALT[id] ? `<button class="mb" data-sw="${id}" title="Alternativa">⇄</button>` : ''}</div>` }).join('')).join('')}</div>
+      <button class="btn ${d === nd ? '' : 'sec'}" data-go="${d}">▶ Empezar · ≈ ${Math.round(est / 60)} min</button>
+    </div>`
+  }
+  app.innerHTML = `<div class="wrap">
+    <div class="head"><div class="badge">🤸</div><div><h1>Dominadas + Pino</h1><div class="sub">3 días/semana · 30 min · nivel pino ${HS_LV[lv.h].name} · dominadas ${PU_LV[lv.p].name}</div></div></div>
+    <div class="accline"></div>
+    ${cur ? `<div class="card hot"><div class="daytitle">Sesión a medias</div><div class="sub" style="margin:4px 0 10px">Día ${cur.day} · empezada a las ${new Date(cur.start).toTimeString().slice(0, 5)}</div>
+      <div class="row"><button class="btn" id="res">▶ Seguir</button><button class="btn sec small" id="dis">Descartar</button></div></div>` : ''}
+    <div class="card" id="goals" style="cursor:pointer"><div class="row between"><div class="daytitle">🎯 Objetivos</div><span class="chip">${wk}/3 esta semana</span></div>
+      ${goalBars()}${weekStrip()}
+      <div class="sub" style="margin-top:8px">Toca para ver tu plan, cuándo llegarás y el test mensual ›</div></div>
+    ${dayCard(nd)}
+    ${['A', 'B', 'C'].filter((d) => d !== nd).map(dayCard).join('')}
+    <div class="card"><details><summary>Cómo funciona</summary><p class="tx">
+      1. <b>Calentamiento</b> 4 min de muñecas y hombros (el pino lo necesita), guiado por el muñeco.<br>
+      2. <b>Bloque A</b> = la práctica de los objetivos: A1 pino + A2 dominadas, 4 rondas.<br>
+      3. <b>Bloques B y C</b> = la fuerza que los hace posibles (hombros, espalda, abdomen) y algo de pierna.<br>
+      4. En cada pareja: 1 → cambio rápido (${set.trans} s) → 2 → descanso. Mientras haces el 2, el músculo del 1 descansa.<br>
+      5. Tras cada serie toca <b>✓ Hecho</b>: se guardan peso y reps. Si haces todas las reps al máximo, el próximo día sube sola.<br>
+      6. <b>⇄</b> cambia cualquier ejercicio (máquina ocupada, demasiado fácil o difícil).<br><br>
+      Suena (bips 3-2-1), la pantalla no se apaga y funciona sin conexión. Los datos se quedan en este móvil.</p></details></div>
+    <div class="card"><details><summary>Ajustes de tiempo</summary><div class="set" style="margin-top:8px">
+      <label>Cambio rápido 1 → 2 (s)<input type="number" id="s-trans" value="${set.trans}" min="0" max="60" step="5"></label>
+      <label>Descanso bloque A (s)<input type="number" id="s-rA" value="${set.rest.A}" min="0" max="180" step="5"></label>
+      <label>Descanso bloque B (s)<input type="number" id="s-rB" value="${set.rest.B}" min="0" max="120" step="5"></label>
+      <label>Descanso bloque C (s)<input type="number" id="s-rC" value="${set.rest.C}" min="0" max="120" step="5"></label>
+      <label>Cambio de bloque (s)<input type="number" id="s-blk" value="${set.blockRest}" min="0" max="180" step="5"></label>
+      <label>Calentamiento<input type="checkbox" id="s-warm" ${set.warm ? 'checked' : ''}></label>
+      <label>Vuelta a la calma<input type="checkbox" id="s-cool" ${set.cool ? 'checked' : ''}></label>
+      <label>Sonido<input type="checkbox" id="s-sound" ${set.sound ? 'checked' : ''}></label>
+    </div></details></div>
+    <div class="card"><details><summary>Historial (${store.sessions.length})</summary><div style="margin-top:8px">
+      ${hist.length ? hist.map((z) => `<div class="exl"><span class="code">${z.day}</span><span class="n">${new Date(z.date).toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="m">${mmss(z.dur)} · ${z.sets.length} series</span></div>`).join('') : '<div class="muted">Aún ninguna sesión.</div>'}
+    </div></details></div>
+    <div class="off" id="off">Comprobando modo sin conexión…</div>
+  </div>`
+  document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => {
+    if (cur && !confirm('Tienes una sesión a medias. ¿La descartas y empiezas una nueva?')) return
+    start(b.dataset.go)
+  }))
+  document.querySelectorAll('[data-sw]').forEach((b) => (b.onclick = () => { const id = b.dataset.sw; set.sw[id] = ((set.sw[id] || 0) + 1) % optsOf(id).length; save(); home() }))
+  $('#goals').onclick = () => planPage()
+  const res = $('#res'); if (res) res.onclick = resume
+  const dis = $('#dis'); if (dis) dis.onclick = () => { if (confirm('¿Descartar la sesión a medias?')) { cur = null; store.cur = null; save(); home() } }
+  const num = (id, fn) => { const e = $('#' + id); e.onchange = () => { fn(Math.max(0, parseInt(e.value, 10) || 0)); save(); home() } }
+  num('s-trans', (v) => (set.trans = v)); num('s-rA', (v) => (set.rest.A = v)); num('s-rB', (v) => (set.rest.B = v)); num('s-rC', (v) => (set.rest.C = v)); num('s-blk', (v) => (set.blockRest = v))
+  for (const k of ['warm', 'cool', 'sound']) { const e = $('#s-' + k); e.onchange = () => { set[k] = e.checked; save(); home() } }
+  offState()
+}
+
+// ───────────────────────── plan page (first screen + 🎯) ─────────────────────────
+// projection from her own tests: needs 2+ tests at least 3 weeks apart with progress
+function pace(k, goal) {
+  const ts = store.tests.filter((t) => t[k] != null)
+  if (ts.length < 2) return null
+  const a = ts[0], b = ts[ts.length - 1], mo = (Date.parse(b.date) - Date.parse(a.date)) / (30.4 * 864e5)
+  if (mo < 0.7 || b[k] <= a[k]) return null
+  if (b[k] >= goal) return '¡conseguido!'
+  const rate = (b[k] - a[k]) / mo * 0.8 // progress slows down near the goal
+  return monTxt(addMonths(b.date, Math.ceil((goal - b[k]) / rate)))
+}
+function planPage(focus) {
+  anims = []
+  const P = store.prof, lt = lastTest(), sg = suggest(lt), lv = lvOf(store.set)
+  const prot = Math.round(P.kg * 1.6 / 5) * 5
+  const msRow = (m, ok) => `<div class="ms ${ok ? 'ok' : ''}"><span class="n">${ok ? '✓ ' : ''}${m.t}</span><span class="m">${ok ? 'conseguido' : monTxt(addMonths(store.start, m.m[0])) + ' – ' + monTxt(addMonths(store.start, m.m[1]))}</span></div>`
+  const pp = pace('pull', 15), pf = pace('free', 60)
+  app.innerHTML = `<div class="wrap">
+    <div class="head"><div class="badge">🎯</div><div><h1>Tu plan</h1><div class="sub">15 dominadas · 1 minuto de pino sin pared</div></div></div>
+    <div class="accline"></div>
+    <div class="card">${goalBars()}</div>
+    <div class="card"><h2>📅 Cuántos días</h2>
+      <p class="tx"><b>3 días por semana, 30 minutos</b>, nunca dos días seguidos: por ejemplo <b>lunes, miércoles y viernes</b>. La app alterna los días A → B → C sola.</p>
+      <p class="tx"><b>Extra opcional (acelera mucho el pino):</b> 2 o 3 días más, 5 minutos de pino contra la pared en casa (calienta muñecas antes). El equilibrio se aprende con práctica corta y frecuente; la fuerza, con descanso.</p>
+      <p class="tx">Para empezar de cero no hace falta más: más días no harían llegar antes a las dominadas, porque la espalda y los brazos necesitan 48 h para recuperarse.</p></div>
+    <div class="card"><h2>⏳ Cuándo llegarás</h2>
+      <p class="tx">Estimación honesta para empezar de cero con 3 días/semana sin saltártelos. 15 dominadas estrictas y 60 s de pino libre son nivel avanzado: es un objetivo de <b>2 años largos</b>, con hitos cada pocos meses.</p>
+      <div class="sub" style="margin:8px 0 2px;font-weight:700">💪 Dominadas</div>
+      ${MILE.pull.map((m) => msRow(m, best('pull') >= m.v)).join('')}
+      <div class="sub" style="margin:10px 0 2px;font-weight:700">🤸 Pino</div>
+      ${MILE.hs.map((m) => msRow(m, best(m.k) >= m.v)).join('')}
+      ${pp || pf ? `<p class="tx" style="margin-top:10px">📈 <b>A tu ritmo real</b> (según tus tests): ${pp ? '15 dominadas → <b>' + pp + '</b>' : ''}${pp && pf ? ' · ' : ''}${pf ? '60 s libre → <b>' + pf + '</b>' : ''}</p>` : '<p class="tx faint" style="margin-top:10px">Con dos tests (uno al mes) calcularé la fecha según tu ritmo real.</p>'}
+      <div class="row" style="margin-top:6px"><span class="sub">Empezaste el</span><input type="date" id="pstart" value="${store.start}" style="background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px;font:inherit"></div></div>
+    <div class="card" id="testcard"><h2>📏 Test (cada 4 semanas)</h2>
+      <p class="tx">Al principio de una sesión, fresca. Cuenta solo las limpias: dominada = brazos estirados abajo y barbilla sobre la barra; pino = desde que los pies dejan la pared o el suelo.</p>
+      <div class="set">
+        <label>Dominadas seguidas (máx.)<input type="number" id="t-pull" min="0" max="40" value="${lt ? lt.pull : 0}"></label>
+        <label>Pino contra la pared (s)<input type="number" id="t-wall" min="0" max="300" value="${lt ? lt.wall : 0}"></label>
+        <label>Pino libre, mejor intento (s)<input type="number" id="t-free" min="0" max="300" value="${lt ? lt.free : 0}"></label>
+      </div>
+      <button class="btn sec" id="tsave" style="margin-top:10px">Guardar test de hoy</button>
+      ${store.tests.length ? `<div style="margin-top:8px">${store.tests.slice(-6).reverse().map((t) => `<div class="exl"><span class="n">${new Date(t.date).toLocaleDateString('es', { day: 'numeric', month: 'short', year: '2-digit' })}</span><span class="m">${t.pull} dom · pared ${t.wall} s · libre ${t.free} s</span></div>`).join('')}</div>` : ''}</div>
+    <div class="card"><h2>🧗 Tu nivel</h2>
+      <p class="tx">Cambia los ejercicios del bloque A (y algunos de B y C). ${sg ? `Según tu último test: <b>pino ${HS_LV[sg.h].name}</b> y <b>dominadas ${PU_LV[sg.p].name}</b>.` : 'Si empiezas de cero, deja Base y Base.'}</p>
+      <div class="sub" style="margin-top:6px">🤸 Pino</div>
+      <div class="lvls">${[1, 2, 3].map((n) => `<button data-lh="${n}" class="${lv.h === n ? 'on' : ''}">${HS_LV[n].name}<br><span style="font-weight:600;font-size:10px">${HS_LV[n].need}</span></button>`).join('')}</div>
+      <div class="sub" style="margin-top:8px">💪 Dominadas</div>
+      <div class="lvls">${[1, 2, 3].map((n) => `<button data-lp="${n}" class="${lv.p === n ? 'on' : ''}">${PU_LV[n].name}<br><span style="font-weight:600;font-size:10px">${PU_LV[n].need}</span></button>`).join('')}</div></div>
+    <div class="card"><h2>🍳 Lo que también cuenta</h2>
+      <p class="tx">• <b>Proteína ≈ ${prot} g al día</b> (1,6 g por kg): huevos, yogur griego, legumbres, pescado, carne.<br>
+      • <b>Dormir 7–8 h</b>: es cuando los músculos crecen.<br>
+      • Con ~${P.kg} kg y ${P.cm} cm no hace falta adelgazar: ganar fuerza es el camino. Cada kg de menos ayuda en las dominadas, pero no a costa de comer poco.<br>
+      • Si duelen las muñecas o el hombro (dolor, no cansancio): baja de nivel con ⇄ y alarga el calentamiento.</p>
+      <div class="set"><label>Peso (kg)<input type="number" id="p-kg" min="30" max="200" value="${P.kg}"></label><label>Altura (cm)<input type="number" id="p-cm" min="120" max="230" value="${P.cm}"></label></div></div>
+    <button class="btn" id="pgo">${store.seen ? 'Volver al entrenamiento' : '¡Empezamos! ›'}</button>
+    <div class="off">Todo se guarda solo en este móvil.</div>
+  </div>`
+  window.scrollTo(0, 0)
+  if (focus === 'test') $('#testcard').scrollIntoView()
+  $('#pgo').onclick = () => { store.seen = true; save(); home(); window.scrollTo(0, 0) }
+  $('#pstart').onchange = (e) => { if (e.target.value) { store.start = e.target.value; save(); planPage() } }
+  for (const k of ['kg', 'cm']) $('#p-' + k).onchange = (e) => { const v = parseInt(e.target.value, 10); if (v) { store.prof[k] = v; save(); planPage() } }
+  document.querySelectorAll('[data-lh]').forEach((b) => (b.onclick = () => { store.set.lvl.h = +b.dataset.lh; store.set.sw = {}; save(); planPage() }))
+  document.querySelectorAll('[data-lp]').forEach((b) => (b.onclick = () => { store.set.lvl.p = +b.dataset.lp; store.set.sw = {}; save(); planPage() }))
+  $('#tsave').onclick = () => {
+    const v = (id) => Math.max(0, parseInt($('#' + id).value, 10) || 0)
+    const t = { date: new Date().toISOString(), pull: v('t-pull'), wall: v('t-wall'), free: v('t-free') }
+    const today = new Date().toDateString()
+    store.tests = store.tests.filter((z) => new Date(z.date).toDateString() !== today).concat(t)
+    const s = suggest(t), lv0 = lvOf(store.set)
+    if (s.h > lv0.h || s.p > lv0.p) { if (confirm(`Según el test toca subir de nivel: pino ${HS_LV[Math.max(s.h, lv0.h)].name}, dominadas ${PU_LV[Math.max(s.p, lv0.p)].name}. ¿Lo cambio?`)) { store.set.lvl = { h: Math.max(s.h, lv0.h), p: Math.max(s.p, lv0.p) }; store.set.sw = {} } }
+    save(); planPage('test')
+  }
+}
+function offState() {
+  const o = $('#off'); if (!o) return
+  if (!('serviceWorker' in navigator)) { o.textContent = 'Este navegador no puede guardar la app sin conexión.'; return }
+  navigator.serviceWorker.ready.then(() => caches.keys()).then((ks) => ks.some((k) => k.startsWith('pino-'))).then((ok) => { const e = $('#off'); if (e) e.textContent = ok ? '✓ Lista para funcionar sin conexión · añádela a la pantalla de inicio' : 'Preparando modo sin conexión…' }).catch(() => {})
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).then(offState).catch(() => {})
+home()
+</script>
+</body>
+</html>
