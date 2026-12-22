@@ -87,6 +87,11 @@ details[open] summary::before { content: '▾ '; }
 .ring { width: 220px; height: 220px; margin: 10px auto 0; position: relative; }
 .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .ring .big { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 72px; }
+.ring.small { width: 140px; height: 140px; margin-top: 6px; }
+.ring.small svg { width: 100%; height: 100%; }
+.ring.small .big { font-size: 48px; }
+.vid { margin-top: 10px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.vid iframe { width: 100%; height: 100%; border: 0; display: block; }
 .btns2 { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
 .next { display: flex; gap: 12px; align-items: center; }
 .next .t { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
@@ -417,6 +422,15 @@ const repsTxt = (x) => x.timed ? x.timed + ' s' : (x.lo === x.hi ? x.hi : x.lo +
 const sideTxt = (x) => x.uni ? 'por lado' : ''
 const workEst = (x) => x.timed || x.hi * (x.uni ? 2 : 1) * (x.tempo > 3.5 ? 7 : 3) + 8
 const yt = (q) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q)
+const VID = { wallwalk: 'mAJdTqBRPBY', pikehold: 'yLqzv5NhUzA', hswall: 'sfPsRW0eypU', hswall45: 'sfPsRW0eypU', hswall60: 'sfPsRW0eypU', kickup: 'jXPFBD-WZww', toepull: 'je3asGr5kHg', freehs: 'tIc4GktgA7c', hspuneg: '-vGiQQ1Tyqc', hswtap: '1bNOGG3Dpow', pikepu: 'paCOGgmLCA0', pikepuE: 'whTTE5e0fNo', pikebox: 'd_AjBoHcjEk', hang: 'TU0gd5eY4Jc', hang40: 'TU0gd5eY4Jc', scap: '8FWdmFBUNP0', neg: 'R4XbkMXGXaI', neg5: 'R4XbkMXGXaI', pull: 'IYmMkdKPqR8', pull5: 'IYmMkdKPqR8', chin: 'XlcTbrnJaAo', wpull: 'VDlQP5OEd6w', apull: 'smTsQQ1v8YY', bandpull: '4yE-XGDWJPg', latpd: 'CAwf7n6Luuc', cablerow: 'CsROhQ1onAg', invrow: 'Ckq4AocVupo', row1: 'ZRSGpBUVcNw', pushbw: 'WDIpL0pjun0', pushk: '6DFAEphpiE0', ohp: 'dmCS6qXmd30', shm: 'Anu8s_nkNpM', goblet: '8WUe1MNvN8Y', dbrdl: 'hQgFixeXdZo', rlunge: 'jklUSipBe28', legp: 'LH6vybt5Sro', hipt: 'UmY5lVwpycE', hollow: 'qcwAB98I2Gc', hollow30: 'qcwAB98I2Gc', hollow40: 'qcwAB98I2Gc', arch: 'LZoWdePF1NQ', plank: 'mwlp75MS6Rg' }
+const watchUrl = (id) => VID[id] ? 'https://www.youtube.com/watch?v=' + VID[id] : yt(EX[id].yt)
+// muted autoplay so it never cuts the music; offline there is no video, the animated figure stays
+function videoBox(id) {
+  const v = VID[id]
+  if (!v || !navigator.onLine) return ''
+  return `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${v}&rel=0" title="Vídeo: ${EX[id].name}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="last"><a href="${watchUrl(id)}" target="_blank" rel="noopener">¿No se ve? Ábrelo en YouTube</a></div>`
+}
 const kgTxt = (id) => { const x = EX[id]; return x.kg == null ? 'peso corporal' : fmtKg(kgOf(id)) + ' kg ' + (x.unit || '') }
 const lastTest = () => store.tests[store.tests.length - 1] || null
 const best = (k) => store.tests.reduce((a, t) => Math.max(a, t[k] || 0), 0)
@@ -583,7 +597,7 @@ function nextCard(n, title = 'Siguiente') {
     <div class="t">${title}</div><div class="nm"><span class="code">${n.code}</span> ${x.name}</div>
     <div class="dt">${repsTxt(x)} ${sideTxt(x)} · ${kgTxt(n.ex)}</div></div></div>`
 }
-let planOpen = false, planAlt = null
+let planOpen = false, planAlt = null, prepAlt = null // prepAlt: step + exercise whose alternatives are open
 function planPeek() {
   const D = dayOf(cur.day, cur.set)
   return `<div class="card peek" id="peek"><div class="t">Hoy · toca para ver, reordenar o cambiar</div>
@@ -654,7 +668,7 @@ function renderRun() {
       </div>
       <div class="estbar"><i id="estbar"></i></div><div class="last" id="estt">0:00 / ≈${mmss(workEst(x))}</div>`}
       <ul class="cues">${x.cues.map((c) => `<li>${c}</li>`).join('')}</ul>
-      <div style="text-align:center;margin-top:8px"><a href="${yt(x.yt)}" target="_blank" rel="noopener">▶ Ver vídeo</a></div>
+      <div style="text-align:center;margin-top:8px"><a href="${watchUrl(s.ex)}" target="_blank" rel="noopener">▶ Ver vídeo</a></div>
       ${optsOf(s.base).length > 1 ? `<details class="card alts"><summary>⇄ ¿Ocupado o muy difícil? Cambia</summary>
         <div class="sub" style="margin:6px 0">Cambia este ejercicio para el resto de la sesión.</div>
         ${optsOf(s.base).map((id, k) => `<button class="altb ${id === s.ex ? 'on' : ''}" data-pick="${k}"><b>${EX[id].name}</b><span>${repsTxt(EX[id])} ${sideTxt(EX[id])} · ${kgTxt(id)}</span></button>`).join('')}
@@ -666,13 +680,15 @@ function renderRun() {
     let extra = ''
     if (s.k === 'prep') {
       const b = dayOf(cur.day, cur.set).blocks.find((z) => z.L === s.L)
-      extra = `<div class="card">${b.ex.map((bid) => swOf(cur.set, bid)).map((id, k) => `<div class="exl"><span class="code">${s.L}${k + 1}</span><span class="n">${EX[id].name}</span><span class="m">${b.R}× ${repsTxt(EX[id])} · ${kgTxt(id)}</span></div>`).join('')}</div>
-        <div class="last">Prepara el material de los dos ejercicios y quédate cerca.</div>`
+      extra = `<div class="card">${b.ex.map((base, k) => { const id = swOf(cur.set, base), opts = optsOf(base), key = cur.i + ':' + base
+          return `<div class="exl"><span class="code">${s.L}${k + 1}</span><span class="n">${EX[id].name}<br><span class="m">${b.R}× ${repsTxt(EX[id])} · ${kgTxt(id)}</span></span>${opts.length > 1 ? `<button class="mb ${prepAlt === key ? 'on' : ''}" data-xalt="${base}" aria-label="Cambiar ${EX[id].name}">⇄</button>` : ''}</div>
+          ${prepAlt === key ? `<div class="altlist">${opts.map((oid, q) => `<button class="altb ${oid === id ? 'on' : ''}" data-xpick="${base}:${q}"><b>${EX[oid].name}</b><span>${repsTxt(EX[oid])} ${sideTxt(EX[oid])} · ${kgTxt(oid)}</span></button>`).join('')}</div>` : ''}` }).join('')}</div>
+        <div class="last">⇄ cambia un ejercicio sin salir de aquí. Prepara el material de los dos y quédate cerca.</div>`
     }
     inner = `<div class="kind ${s.k}" style="margin-top:6px">${label}</div>
-      <div class="ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/><circle id="ringc" cx="110" cy="110" r="100" fill="none" stroke="${s.k === 'trans' ? '#fbbf24' : s.k === 'prep' ? '#33b679' : '#2dd4bf'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="628" stroke-dashoffset="0"/></svg><div class="big" id="big">${s.dur}</div></div>
+      <div class="ring small"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="100" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="12"/><circle id="ringc" cx="110" cy="110" r="100" fill="none" stroke="${s.k === 'trans' ? '#fbbf24' : s.k === 'prep' ? '#33b679' : '#2dd4bf'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="628" stroke-dashoffset="0"/></svg><div class="big" id="big">${s.dur}</div></div>
       <div class="btns2"><button class="btn sec small" id="plus">+15 s</button><button class="btn sec small" id="skip">Saltar ›</button></div>
-      ${nextCard(n)}${extra}`
+      ${s.k === 'prep' ? (n ? videoBox(n.ex) : '') + extra : nextCard(n) + (n ? videoBox(n.ex) : '')}`
     bot += `<button class="btn" id="skip2">¡Vamos! ›</button>`
   }
   app.innerHTML = shell(inner, bot)
@@ -684,6 +700,11 @@ function renderRun() {
   const pk = $('#peek'); if (pk) pk.onclick = () => { planOpen = true; renderPlan() }
   renderPlan()
   const up = $('#up'); if (up) up.onclick = unpause
+  document.querySelectorAll('[data-xalt]').forEach((e) => (e.onclick = () => { const key = cur.i + ':' + e.dataset.xalt; prepAlt = prepAlt === key ? null : key; renderRun() }))
+  document.querySelectorAll('[data-xpick]').forEach((e) => (e.onclick = () => {
+    const [base, q] = e.dataset.xpick.split(':'); cur.set.sw = { ...(cur.set.sw || {}), [base]: +q }; prepAlt = null
+    persist(); steps = buildSteps(cur.day, cur.set); renderRun()
+  }))
   $('#back').onclick = () => go(cur.i - 1)
   const on = (id, fn) => { const e = $('#' + id); if (e) e.onclick = fn }
   on('skip', () => go(cur.i + 1)); on('skip2', () => go(cur.i + 1))

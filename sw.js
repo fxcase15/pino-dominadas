@@ -1,5 +1,5 @@
 // Cache-first so the app opens with no connection after one online visit. Bump V to ship an update.
-const V = 'pino-v1'
+const V = 'pino-v2'
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png']
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))
